@@ -1,4 +1,6 @@
 const { defineConfig } = require('@vue/cli-service')
+const Components = require('unplugin-vue-components/webpack')
+const { VantResolver } = require('@vant/auto-import-resolver')
 
 module.exports = defineConfig({
   transpileDependencies: true,
@@ -40,6 +42,10 @@ module.exports = defineConfig({
 
   // Webpack配置
   configureWebpack: {
+    plugins: [
+      // Vant 组件按需自动注册并注入对应样式
+      Components({ resolvers: [VantResolver()] })
+    ],
     resolve: {
       alias: {
         '@': require('path').resolve(__dirname, 'src')
