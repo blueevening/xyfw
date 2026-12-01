@@ -1,6 +1,6 @@
 {
   "name": "campus-app-backend",
-  "version": "1.0.0",
+  "version": "5.1.3",
   "private": true,
   "description": "校园综合服务平台后端：Node.js 原生 http 模块实现，零第三方依赖，演示数据存于内存（仅供本地联调/演示）。",
   "main": "server.js",
