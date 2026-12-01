@@ -274,6 +274,21 @@
       </van-cell-group>
     </div>
 
+    <!-- 重置演示数据 -->
+    <div class="logout-section">
+      <van-button
+        block
+        round
+        plain
+        type="warning"
+        :loading="resetting"
+        @click="handleResetDemo"
+        class="reset-btn"
+      >
+        重置演示数据
+      </van-button>
+    </div>
+
     <!-- 退出登录 -->
     <div class="logout-section">
       <van-button
@@ -303,6 +318,7 @@ import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import { showDialog, showToast } from 'vant'
 import { scoreApi, bookApi, courseApi, certificateApi } from '../api'
+import { resetBrowserMock } from '../mock/browserMock'
 import { DEFAULT_AVATAR } from '../utils/mediaDefaults'
 
 export default {
@@ -317,6 +333,7 @@ export default {
     const courseCount = ref(0)
     const loadingStats = ref(true)
     const loggingOut = ref(false)
+    const resetting = ref(false)
 
     const user = computed(() => store.getters.getUser)
 
@@ -410,6 +427,33 @@ export default {
       }
     }
 
+    const handleResetDemo = async () => {
+      if (resetting.value) return
+      try {
+        await showDialog({
+          title: '重置演示数据',
+          message: '将清空本机演示数据（注册账号、发布的资讯/失物、借阅与活动记录等）并恢复初始示例，同时退出登录。确定继续？',
+          showCancelButton: true,
+          confirmButtonColor: '#e24b4b'
+        })
+      } catch {
+        return
+      }
+
+      resetting.value = true
+      try {
+        resetBrowserMock()
+        store.dispatch('logout')
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        showToast({ message: '演示数据已重置', icon: 'success' })
+        setTimeout(() => window.location.reload(), 400)
+      } catch (error) {
+        showToast('重置演示数据失败，请重试')
+        resetting.value = false
+      }
+    }
+
     const handleLogout = async () => {
       if (loggingOut.value) return
       try {
@@ -456,6 +500,7 @@ export default {
       courseCount,
       loadingStats,
       loggingOut,
+      resetting,
       navigateTo,
       isAdmin,
       isMonitor,
@@ -467,6 +512,7 @@ export default {
       goToEdit,
       showAbout,
       handleLogout,
+      handleResetDemo,
       showToast
     }
   }
@@ -761,6 +807,12 @@ export default {
 .logout-btn {
   height: 44px;
   font-size: 15px;
+}
+
+.reset-btn {
+  height: 44px;
+  font-size: 15px;
+  margin-bottom: 4px;
 }
 
 /* 版本信息 */

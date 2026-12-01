@@ -173,6 +173,62 @@ const certificateTypes = [
   { value: 6, label: '其他' }
 ]
 
+// ===== Mock 数据本地持久化（演示模式：刷新不丢数据） =====
+// 仅持久化会被写操作改动的实体；courses/books 等种子虽为初始值，但借阅/选课会改其字段，一并纳入。
+const MOCK_STORAGE_KEY = 'xyfw.mock.v1'
+
+const persistedCollections = {
+  users,
+  notifications,
+  bookReservations,
+  courses,
+  scores,
+  books,
+  news,
+  lostFound,
+  borrowRecords,
+  secondClassActivities,
+  secondClassRecords,
+  userCredits,
+  certificates
+}
+
+function hydrateMock() {
+  let snapshot = null
+  try {
+    const raw = localStorage.getItem(MOCK_STORAGE_KEY)
+    if (raw) snapshot = JSON.parse(raw)
+  } catch (e) { snapshot = null }
+  if (!snapshot || typeof snapshot !== 'object') return
+  Object.keys(persistedCollections).forEach((key) => {
+    const arr = persistedCollections[key]
+    const saved = snapshot[key]
+    if (Array.isArray(saved)) {
+      arr.splice(0, arr.length)
+      arr.push(...saved)
+    }
+  })
+}
+
+function persistMock() {
+  try {
+    const snapshot = {}
+    Object.keys(persistedCollections).forEach((key) => {
+      snapshot[key] = persistedCollections[key]
+    })
+    localStorage.setItem(MOCK_STORAGE_KEY, JSON.stringify(snapshot))
+  } catch (e) {
+    // 配额已满或被禁用：演示模式下静默，不阻断业务
+  }
+}
+
+// 模块加载时先回填上次会话留下的数据
+hydrateMock()
+
+export function resetBrowserMock() {
+  try { localStorage.removeItem(MOCK_STORAGE_KEY) } catch (e) { /* ignore */ }
+}
+
 // btoa 不支持中文，需 UTF-8 安全编码
 function b64EncodeUnicode(str) {
   return btoa(unescape(encodeURIComponent(str)))
@@ -963,6 +1019,9 @@ export function installBrowserMock(axiosInstance) {
         } catch (e) {
           payload = fail(e.message || 'mock error')
         }
+
+        // 写操作后把最新 Mock 数据落本地存储；读操作重写一次快照开销可忽略
+        if (method !== 'GET') persistMock()
 
         resolve({
           data: payload,
