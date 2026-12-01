@@ -71,23 +71,23 @@ function notify(targetUserId, title, body) {
 const bookReservations = []
 
 const courses = [
-  { id: 1, courseName: '移动应用开发', courseCode: 'CS2001', teacherName: '刘老师', credit: 4, location: '教学楼A301', classTime: '[{"day":1,"start":1,"end":2},{"day":3,"start":3,"end":4}]', semester: '2024-2025-2' },
-  { id: 2, courseName: 'Java程序设计', courseCode: 'CS2002', teacherName: '刘老师', credit: 3, location: '教学楼B201', classTime: '[{"day":2,"start":1,"end":2},{"day":4,"start":5,"end":6}]', semester: '2024-2025-2' },
-  { id: 3, courseName: '数据库原理与应用', courseCode: 'CS2003', teacherName: '王老师', credit: 3, location: '实验楼C101', classTime: '[{"day":1,"start":3,"end":4},{"day":5,"start":1,"end":2}]', semester: '2024-2025-2' },
-  { id: 4, courseName: 'Web前端开发', courseCode: 'CS2004', teacherName: '李老师', credit: 4, location: '实验楼C202', classTime: '[{"day":2,"start":3,"end":4},{"day":4,"start":1,"end":2}]', semester: '2024-2025-2' },
-  { id: 5, courseName: '计算机网络', courseCode: 'CS2005', teacherName: '赵老师', credit: 3, location: '教学楼A201', classTime: '[{"day":3,"start":1,"end":2},{"day":5,"start":3,"end":4}]', semester: '2024-2025-2' },
-  { id: 6, courseName: '大学英语', courseCode: 'GE1001', teacherName: '陈老师', credit: 2, location: '教学楼D105', classTime: '[{"day":1,"start":5,"end":6},{"day":3,"start":5,"end":6}]', semester: '2024-2025-2' },
-  { id: 7, courseName: '体育（篮球）', courseCode: 'PE2001', teacherName: '周老师', credit: 1, location: '体育馆', classTime: '[{"day":4,"start":7,"end":8}]', semester: '2024-2025-2' },
-  { id: 8, courseName: '形势与政策', courseCode: 'GE1002', teacherName: '吴老师', credit: 1, location: '教学楼B302', classTime: '[{"day":5,"start":5,"end":6}]', semester: '2024-2025-2' }
+  { id: 1, courseName: '移动应用开发', courseCode: 'CS2001', teacherName: '刘老师', credit: 4, location: '教学楼A301', classTime: '[{"day":1,"start":1,"end":2},{"day":3,"start":3,"end":4}]', semester: '2025-2026-1' },
+  { id: 2, courseName: 'Java程序设计', courseCode: 'CS2002', teacherName: '刘老师', credit: 3, location: '教学楼B201', classTime: '[{"day":2,"start":1,"end":2},{"day":4,"start":5,"end":6}]', semester: '2025-2026-1' },
+  { id: 3, courseName: '数据库原理与应用', courseCode: 'CS2003', teacherName: '王老师', credit: 3, location: '实验楼C101', classTime: '[{"day":1,"start":3,"end":4},{"day":5,"start":1,"end":2}]', semester: '2025-2026-1' },
+  { id: 4, courseName: 'Web前端开发', courseCode: 'CS2004', teacherName: '李老师', credit: 4, location: '实验楼C202', classTime: '[{"day":2,"start":3,"end":4},{"day":4,"start":1,"end":2}]', semester: '2025-2026-1' },
+  { id: 5, courseName: '计算机网络', courseCode: 'CS2005', teacherName: '赵老师', credit: 3, location: '教学楼A201', classTime: '[{"day":3,"start":1,"end":2},{"day":5,"start":3,"end":4}]', semester: '2025-2026-1' },
+  { id: 6, courseName: '大学英语', courseCode: 'GE1001', teacherName: '陈老师', credit: 2, location: '教学楼D105', classTime: '[{"day":1,"start":5,"end":6},{"day":3,"start":5,"end":6}]', semester: '2025-2026-1' },
+  { id: 7, courseName: '体育（篮球）', courseCode: 'PE2001', teacherName: '周老师', credit: 1, location: '体育馆', classTime: '[{"day":4,"start":7,"end":8}]', semester: '2025-2026-1' },
+  { id: 8, courseName: '形势与政策', courseCode: 'GE1002', teacherName: '吴老师', credit: 1, location: '教学楼B302', classTime: '[{"day":5,"start":5,"end":6}]', semester: '2025-2026-1' }
 ]
 
 const scores = [
-  { id: 1, studentId: 1, courseId: 1, courseName: '移动应用开发', courseCode: 'CS2001', credit: 4, dailyScore: 85, midtermScore: 78, finalScore: 82, totalScore: 82, gpa: 3.2, semester: '2024-2025-2' },
-  { id: 2, studentId: 1, courseId: 2, courseName: 'Java程序设计', courseCode: 'CS2002', credit: 3, dailyScore: 90, midtermScore: 88, finalScore: 92, totalScore: 90, gpa: 4.0, semester: '2024-2025-2' },
-  { id: 3, studentId: 1, courseId: 3, courseName: '数据库原理与应用', courseCode: 'CS2003', credit: 3, dailyScore: 78, midtermScore: 75, finalScore: 80, totalScore: 78, gpa: 2.8, semester: '2024-2025-2' },
-  { id: 4, studentId: 1, courseId: 4, courseName: 'Web前端开发', courseCode: 'CS2004', credit: 4, dailyScore: 92, midtermScore: 90, finalScore: 94, totalScore: 93, gpa: 4.0, semester: '2024-2025-2' },
-  { id: 5, studentId: 1, courseId: 5, courseName: '计算机网络', courseCode: 'CS2005', credit: 3, dailyScore: 80, midtermScore: 82, finalScore: 85, totalScore: 83, gpa: 3.5, semester: '2024-2025-2' },
-  { id: 6, studentId: 1, courseId: 6, courseName: '大学英语', courseCode: 'GE1001', credit: 2, dailyScore: 88, midtermScore: 85, finalScore: 86, totalScore: 86, gpa: 3.6, semester: '2024-2025-2' }
+  { id: 1, studentId: 1, courseId: 1, courseName: '移动应用开发', courseCode: 'CS2001', credit: 4, dailyScore: 85, midtermScore: 78, finalScore: 82, totalScore: 82, gpa: 3.2, semester: '2025-2026-1' },
+  { id: 2, studentId: 1, courseId: 2, courseName: 'Java程序设计', courseCode: 'CS2002', credit: 3, dailyScore: 90, midtermScore: 88, finalScore: 92, totalScore: 90, gpa: 4.0, semester: '2025-2026-1' },
+  { id: 3, studentId: 1, courseId: 3, courseName: '数据库原理与应用', courseCode: 'CS2003', credit: 3, dailyScore: 78, midtermScore: 75, finalScore: 80, totalScore: 78, gpa: 2.8, semester: '2025-2026-1' },
+  { id: 4, studentId: 1, courseId: 4, courseName: 'Web前端开发', courseCode: 'CS2004', credit: 4, dailyScore: 92, midtermScore: 90, finalScore: 94, totalScore: 93, gpa: 4.0, semester: '2025-2026-1' },
+  { id: 5, studentId: 1, courseId: 5, courseName: '计算机网络', courseCode: 'CS2005', credit: 3, dailyScore: 80, midtermScore: 82, finalScore: 85, totalScore: 83, gpa: 3.5, semester: '2025-2026-1' },
+  { id: 6, studentId: 1, courseId: 6, courseName: '大学英语', courseCode: 'GE1001', credit: 2, dailyScore: 88, midtermScore: 85, finalScore: 86, totalScore: 86, gpa: 3.6, semester: '2025-2026-1' }
 ]
 
 const books = [
@@ -224,7 +224,9 @@ function handle(path, method, query, body, token) {
       username: user.username,
       studentId: user.studentId,
       role: user.role,
-      avatar: user.avatar
+      avatar: user.avatar,
+      college: user.college,
+      major: user.major
     }, '登录成功')
   }
 
@@ -270,7 +272,7 @@ function handle(path, method, query, body, token) {
   }
 
   if (p === '/api/course/current-semester' && method === 'GET') {
-    return ok({ semester: '2024-2025-2' })
+    return ok({ semester: '2025-2026-1' })
   }
 
   const courseSelect = p.match(/^\/api\/course\/select\/(\d+)$/)
@@ -506,7 +508,7 @@ function handle(path, method, query, body, token) {
   }
 
   if (p === '/api/score/semesters' && method === 'GET') {
-    return ok(['2024-2025-2', '2025-2026-2', '2024-2025-1', '2024-2025-2'])
+    return ok(['2025-2026-1', '2024-2025-2', '2024-2025-1'])
   }
 
   if (p === '/api/book/list' && method === 'GET') {
@@ -825,7 +827,7 @@ function handle(path, method, query, body, token) {
       finalScore: fin,
       totalScore: total,
       gpa,
-      semester: body.semester || '2024-2025-2',
+      semester: body.semester || '2025-2026-1',
       courseName: course.courseName,
       courseCode: course.courseCode,
       credit: course.credit

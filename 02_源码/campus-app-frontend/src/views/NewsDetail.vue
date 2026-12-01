@@ -23,7 +23,7 @@
           <span class="time">{{ formatDate(news.publishTime) }}</span>
           <span class="view-count">浏览 {{ news.viewCount || 0 }}</span>
         </div>
-        <div class="news-content" v-html="news.content"></div>
+        <div class="news-content">{{ news.content }}</div>
       </div>
     </template>
 
@@ -143,6 +143,7 @@ export default {
   line-height: 1.8;
   text-align: justify;
   word-break: break-word;
+  white-space: pre-wrap;
 }
 
 .news-content :deep(img) {

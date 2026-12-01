@@ -7,7 +7,7 @@ export default createStore({
     // Token
     token: localStorage.getItem('token') || '',
     // 当前学期
-    currentSemester: '2024-2025-2'
+    currentSemester: '2025-2026-1'
   },
   getters: {
     // 是否已登录

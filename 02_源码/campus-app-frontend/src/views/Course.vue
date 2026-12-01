@@ -198,7 +198,6 @@ export default {
 
     const semesterOptions = [
       { text: '2025-2026 第一学期', value: '2025-2026-1' },
-      { text: '2025-2026 第二学期', value: '2025-2026-2' },
       { text: '2024-2025 第二学期', value: '2024-2025-2' },
       { text: '2024-2025 第一学期', value: '2024-2025-1' }
     ]

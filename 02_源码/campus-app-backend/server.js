@@ -19,11 +19,11 @@ const users = [
 ];
 
 const courses = [
-  { id: 1, courseName: '移动应用开发', courseCode: 'CS2001', teacherName: '刘老师', credit: 4, location: '教学楼A301', classTime: '[{"day":1,"start":1,"end":2},{"day":3,"start":3,"end":4}]', semester: '2024-2025-2' },
-  { id: 2, courseName: 'Java程序设计', courseCode: 'CS2002', teacherName: '刘老师', credit: 3, location: '教学楼B201', classTime: '[{"day":2,"start":1,"end":2},{"day":4,"start":1,"end":2}]', semester: '2024-2025-2' },
-  { id: 3, courseName: '数据库原理与应用', courseCode: 'CS2003', teacherName: '王老师', credit: 3, location: '实验楼C101', classTime: '[{"day":1,"start":3,"end":4},{"day":5,"start":1,"end":2}]', semester: '2024-2025-2' },
-  { id: 4, courseName: 'Web前端开发', courseCode: 'CS2004', teacherName: '李老师', credit: 4, location: '实验楼C202', classTime: '[{"day":2,"start":3,"end":4},{"day":4,"start":3,"end":4}]', semester: '2024-2025-2' },
-  { id: 5, courseName: '计算机网络', courseCode: 'CS2005', teacherName: '赵老师', credit: 3, location: '教学楼A201', classTime: '[{"day":3,"start":1,"end":2},{"day":5,"start":3,"end":4}]', semester: '2024-2025-2' }
+  { id: 1, courseName: '移动应用开发', courseCode: 'CS2001', teacherName: '刘老师', credit: 4, location: '教学楼A301', classTime: '[{"day":1,"start":1,"end":2},{"day":3,"start":3,"end":4}]', semester: '2025-2026-1' },
+  { id: 2, courseName: 'Java程序设计', courseCode: 'CS2002', teacherName: '刘老师', credit: 3, location: '教学楼B201', classTime: '[{"day":2,"start":1,"end":2},{"day":4,"start":1,"end":2}]', semester: '2025-2026-1' },
+  { id: 3, courseName: '数据库原理与应用', courseCode: 'CS2003', teacherName: '王老师', credit: 3, location: '实验楼C101', classTime: '[{"day":1,"start":3,"end":4},{"day":5,"start":1,"end":2}]', semester: '2025-2026-1' },
+  { id: 4, courseName: 'Web前端开发', courseCode: 'CS2004', teacherName: '李老师', credit: 4, location: '实验楼C202', classTime: '[{"day":2,"start":3,"end":4},{"day":4,"start":3,"end":4}]', semester: '2025-2026-1' },
+  { id: 5, courseName: '计算机网络', courseCode: 'CS2005', teacherName: '赵老师', credit: 3, location: '教学楼A201', classTime: '[{"day":3,"start":1,"end":2},{"day":5,"start":3,"end":4}]', semester: '2025-2026-1' }
 ];
 
 const scores = [
@@ -105,9 +105,9 @@ const certificateTypes = [
 
 // 选课记录（学生已选课程）
 const selectedCourses = [
-  { id: 1, userId: 1, courseId: 1, semester: '2024-2025-2', createTime: '2025-02-20 10:00:00' },
-  { id: 2, userId: 1, courseId: 2, semester: '2024-2025-2', createTime: '2025-02-20 10:05:00' },
-  { id: 3, userId: 1, courseId: 3, semester: '2024-2025-2', createTime: '2025-02-20 10:10:00' }
+  { id: 1, userId: 1, courseId: 1, semester: '2025-2026-1', createTime: '2025-02-20 10:00:00' },
+  { id: 2, userId: 1, courseId: 2, semester: '2025-2026-1', createTime: '2025-02-20 10:05:00' },
+  { id: 3, userId: 1, courseId: 3, semester: '2025-2026-1', createTime: '2025-02-20 10:10:00' }
 ];
 
 // 图书预约
@@ -350,7 +350,7 @@ const server = http.createServer((req, res) => {
       }));
     } else if (path === '/api/score/semesters' && method === 'GET') {
       // 获取学期列表
-      res.end(JSON.stringify({ code: 200, data: ['2024-2025-2', '2024-2025-1', '2023-2024-2'] }));
+      res.end(JSON.stringify({ code: 200, data: ['2025-2026-1', '2024-2025-1', '2023-2024-2'] }));
     } else if (path === '/api/book/list' && method === 'GET') {
       // 获取图书列表
       const { keyword, category } = parsedUrl.query;
@@ -809,7 +809,7 @@ const server = http.createServer((req, res) => {
       }
       res.end(JSON.stringify({ code: 200, data: courses }));
     } else if (path === '/api/course/current-semester' && method === 'GET') {
-      res.end(JSON.stringify({ code: 200, data: '2024-2025-2' }));
+      res.end(JSON.stringify({ code: 200, data: '2025-2026-1' }));
     } else if (path.match(/^\/api\/course\/select\/\d+$/) && method === 'POST') {
       if (!tokenData) {
         res.end(JSON.stringify({ code: 401, message: '未登录' }));

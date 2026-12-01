@@ -19,13 +19,12 @@
 ## 建议后续处理（未改代码）
 
 1. **密码哈希**：演示仍用 MD5。生产改为 bcrypt/argon2，并强制改默认测试密码。
-2. **Java 与 Node 双轨**：论文写 Spring Boot，演示跑 Node mock。答辩前统一口径，或把 Java 接到同一 API 契约。
-3. **数据持久化**：mock 重启即清空。演示前导出关键操作，或接 MySQL（`04_数据库/campus_app.sql`）。
+2. **技术栈口径**：前后端实际为 Vue 3 + Vuex 4 + Vant 4 + Node 原生 http 内存后端；`04_数据库/campus_app.sql` 仅为表结构参考，当前不连库。
+3. **数据持久化**：浏览器 Mock 刷新即清空。后续可把 Mock 关键实体持久化到 localStorage，或接真实数据库（`04_数据库/campus_app.sql`）。
 4. **登录防爆破**：为 `/api/user/login` 加速率限制与失败锁定。
 5. **HTTPS / 安全响应头**：上线加 HSTS、CSP、X-Frame-Options。
-6. **前端状态管理**：Vuex 可迁 Pinia；非阻塞。
-7. **构建体积**：检查是否同时引入 Element Plus 与 Vant，按需裁剪。
-8. **无障碍与真机适配**：补 focus 样式与 iPhone 安全区。
+6. **构建体积**：Vant 改为按需引入（当前全量注册），减小 vendors 体积。
+7. **无障碍与真机适配**：补 focus 样式与 iPhone 安全区。
 
 ## 环境变量速查
 
