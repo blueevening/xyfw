@@ -1,4 +1,5 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
+import store from '../store'
 
 const routes = [
   {
@@ -137,19 +138,19 @@ const routes = [
     path: '/admin/users',
     name: 'AdminUsers',
     component: () => import('../views/AdminUsers.vue'),
-    meta: { title: '用户管理', requiresAuth: true }
+    meta: { title: '用户管理', requiresAuth: true, requiresAdmin: true }
   },
   {
     path: '/admin/scores',
     name: 'AdminScores',
     component: () => import('../views/AdminScores.vue'),
-    meta: { title: '成绩录入', requiresAuth: true }
+    meta: { title: '成绩录入', requiresAuth: true, requiresAdmin: true }
   },
   {
     path: '/admin/content',
     name: 'AdminContent',
     component: () => import('../views/AdminContent.vue'),
-    meta: { title: '内容审核', requiresAuth: true }
+    meta: { title: '内容审核', requiresAuth: true, requiresAdmin: true }
   },
   {
     path: '/second-class/dashboard',
@@ -178,6 +179,12 @@ router.beforeEach((to, from, next) => {
         path: '/login',
         query: { redirect: to.fullPath }
       })
+      return
+    }
+
+    // 管理端路由：仅管理员（role >= 2）可访问，其余角色回个人中心
+    if (to.meta.requiresAdmin && store.getters.getRole < 2) {
+      next({ path: '/profile' })
       return
     }
   }

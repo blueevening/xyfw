@@ -26,6 +26,7 @@
               <van-field
                 v-model="form.studentId"
                 name="studentId"
+                autocomplete="username"
                 placeholder="请输入学号"
                 :rules="[{ required: true, message: '请输入学号' }]"
                 class="custom-input"
@@ -38,6 +39,7 @@
                 v-model="form.password"
                 :type="showPassword ? 'text' : 'password'"
                 name="password"
+                autocomplete="current-password"
                 placeholder="请输入密码"
                 :rules="[{ required: true, message: '请输入密码' }]"
                 class="custom-input"
@@ -55,7 +57,7 @@
 
           <div class="form-options">
             <van-checkbox v-model="rememberMe" shape="square" icon-size="16">
-              <span class="remember-text">记住密码</span>
+              <span class="remember-text">记住学号</span>
             </van-checkbox>
             <button type="button" class="forgot-link" @click="handleForgotPassword">
               忘记密码？
@@ -86,20 +88,22 @@
           </div>
         </van-form>
 
+        <div class="mock-note">在线版为浏览器 Mock 演示，数据仅保存在本机浏览器，不入库、刷新后重置</div>
+
         <div class="divider">
-          <span>其他登录方式</span>
+          <span>其他登录方式（演示占位）</span>
         </div>
 
         <div class="other-login">
-          <div class="other-login-item" @click="showToast('微信登录开发中')">
+          <div class="other-login-item" @click="showToast('演示占位，暂未接入微信登录')">
             <van-icon name="wechat" color="#07c160" size="24" />
             <span>微信</span>
           </div>
-          <div class="other-login-item" @click="showToast('QQ登录开发中')">
+          <div class="other-login-item" @click="showToast('演示占位，暂未接入 QQ 登录')">
             <van-icon name="qq" color="#1296db" size="24" />
             <span>QQ</span>
           </div>
-          <div class="other-login-item" @click="showToast('手机号登录开发中')">
+          <div class="other-login-item" @click="showToast('演示占位，暂未接入手机号登录')">
             <van-icon name="phone-o" color="#ff976a" size="24" />
             <span>手机号</span>
           </div>
@@ -114,7 +118,7 @@
 
       <!-- 底部信息 -->
       <div class="login-footer">
-        <p>© 2025 校园服务平台 - 毕业设计作品</p>
+        <p>© {{ year }} 校园服务平台 - 演示作品</p>
         <p class="tech-stack">Vue.js 3 + Vant 4 + Node.js</p>
       </div>
     </div>
@@ -137,6 +141,7 @@ export default {
     const loading = ref(false)
     const showPassword = ref(false)
     const rememberMe = ref(false)
+    const year = new Date().getFullYear()
 
     const form = ref({
       studentId: '',
@@ -174,7 +179,7 @@ export default {
           token: res.data.token
         })
 
-        // 记住密码
+        // 记住学号（仅保存学号，不保存密码）
         if (rememberMe.value) {
           localStorage.setItem('rememberedUser', form.value.studentId)
         } else {
@@ -211,6 +216,7 @@ export default {
       loading,
       showPassword,
       rememberMe,
+      year,
       handleLogin,
       fillDemoAccount,
       handleForgotPassword,
@@ -426,6 +432,17 @@ export default {
 
 .demo-btn:active {
   transform: scale(0.98);
+}
+
+.mock-note {
+  margin: 4px 0 16px;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  background: var(--primary-soft);
+  border-radius: var(--radius-md);
+  text-align: center;
 }
 
 .divider {
