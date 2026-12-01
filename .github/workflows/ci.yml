@@ -26,6 +26,9 @@ jobs:
         run: npm run lint
       - name: Build
         run: npm run build
+      - name: Check docs artifacts consistency
+        working-directory: .
+        run: node scripts/check-docs-consistency.js
 
   backend:
     runs-on: ubuntu-latest

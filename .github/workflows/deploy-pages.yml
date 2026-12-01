@@ -1,0 +1,73 @@
+name: Deploy to GitHub Pages (Actions)
+
+# 现状：仓库 Pages 源为 legacy 模式（Settings → Pages → Source = main 分支 /docs 目录），
+# 线上由 GitHub 直接发布根 docs/，本工作流默认不会在 push 时执行（见下方开关），
+# 也不会影响现有 legacy 发布与 ci.yml。
+#
+# 启用“CI 自动构建并部署”（需仓库管理员在网页端操作一次，属线上发布设置变更）：
+#   1. Settings → Pages → Source 选择 “GitHub Actions”；
+#   2. Settings → Secrets and variables → Actions → Variables 新建
+#      PAGES_ACTIONS_ENABLED = true（或切源后在 Actions 页手动 Run 本工作流）；
+#   3. 此后 push 到 main 会自动 npm ci + build，把 dist 与 docs/showcase 组装后部署。
+# 注意：在 Source 切到 GitHub Actions 之前不要手动 deploy，否则 deploy-pages 会失败。
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # 默认（legacy /docs 源且未设变量）在 push 时跳过，避免与现有发布方式冲突或产生红叉；
+    # 手动 workflow_dispatch，或设置仓库变量 PAGES_ACTIONS_ENABLED=true 时执行。
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.PAGES_ACTIONS_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 02_源码/campus-app-frontend
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: 02_源码/campus-app-frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Assemble Pages site (dist + showcase)
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp -r dist/. _site/
+          mkdir -p _site/showcase
+          cp -r ../../docs/showcase/. _site/showcase/
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.PAGES_ACTIONS_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
