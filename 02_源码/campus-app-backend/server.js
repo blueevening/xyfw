@@ -5,11 +5,34 @@ const crypto = require('crypto');
 // 生产环境务必通过环境变量设置；演示默认值仅供本机使用
 const TOKEN_SECRET = process.env.TOKEN_SECRET || 'campus-app-demo-secret-change-me';
 const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
+// CORS 白名单：默认 '*' 仅用于本地演示；生产请配置为逗号分隔的精确来源，如 https://example.com,https://www.example.com
+const CORS_ALLOWED = CORS_ORIGIN === '*'
+  ? null
+  : CORS_ORIGIN.split(',').map(s => s.trim()).filter(Boolean);
+// 请求体大小上限（默认 1MB），防止超大 body 耗尽内存
+const MAX_BODY_BYTES = Number(process.env.MAX_BODY_BYTES) || 1024 * 1024;
 
 // 登录暴力破解防护：同一账号+来源连续失败达到上限后锁定一段时间
 const LOGIN_MAX_FAILS = 5;
 const LOGIN_LOCK_MS = 15 * 60 * 1000;
 const loginFailures = new Map();
+
+// 按请求 Origin 解析允许的 CORS 来源：演示默认放行 *；配置白名单后仅回显命中的来源，未命中返回 null（不发 ACAO 头）
+function resolveCorsOrigin(req) {
+  if (!CORS_ALLOWED) return '*';
+  const origin = req.headers.origin;
+  if (origin && CORS_ALLOWED.includes(origin)) return origin;
+  return null;
+}
+
+// 统一安全响应头（纯 JSON API，CSP 收紧为无资源加载）
+function applySecurityHeaders(res) {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('X-XSS-Protection', '0');
+  res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+}
 
 // 模拟数据
 const users = [
@@ -130,9 +153,31 @@ const permissionDefs = [
 // 演示用固定盐；生产环境应改为每用户独立盐并使用 bcrypt/argon2
 const PASSWORD_SALT = process.env.PASSWORD_SALT || 'campus-demo-salt-2026';
 
-// 加盐 MD5（仅用于演示；生产应改为 bcrypt/argon2）
+// 旧版加盐 MD5（仅用于兼容演示种子数据；新密码不再使用）
 function hashPassword(plain) {
   return crypto.createHash('md5').update(PASSWORD_SALT + String(plain)).digest('hex');
+}
+
+// 新密码使用 Node 内置 scrypt（零第三方依赖）：格式 scrypt$<随机盐hex>$<哈希hex>
+const SCRYPT_KEYLEN = 64;
+function hashPasswordScrypt(plain) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(String(plain), salt, SCRYPT_KEYLEN).toString('hex');
+  return `scrypt$${salt}$${hash}`;
+}
+
+// 校验密码：优先 scrypt；旧版 MD5 种子按兼容路径校验（登录成功后由调用方透明升级）
+function verifyPassword(plain, stored) {
+  if (typeof stored === 'string' && stored.startsWith('scrypt$')) {
+    const parts = stored.split('$');
+    const salt = parts[1];
+    const expectedHex = parts[2];
+    if (!salt || !expectedHex) return false;
+    const candidate = crypto.scryptSync(String(plain), salt, SCRYPT_KEYLEN);
+    const expected = Buffer.from(expectedHex, 'hex');
+    return candidate.length === expected.length && crypto.timingSafeEqual(candidate, expected);
+  }
+  return hashPassword(plain) === stored;
 }
 
 // 记录一次登录失败，返回当前连续失败次数；达到上限则进入锁定
@@ -189,14 +234,17 @@ function parseToken(token) {
 }
 
 const server = http.createServer((req, res) => {
-  // 设置 CORS
-  res.setHeader('Access-Control-Allow-Origin', CORS_ORIGIN);
+  // CORS（按来源白名单解析）+ 统一安全响应头
+  const corsOrigin = resolveCorsOrigin(req);
+  if (corsOrigin) res.setHeader('Access-Control-Allow-Origin', corsOrigin);
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Access-Control-Max-Age', '600');
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  applySecurityHeaders(res);
 
   if (req.method === 'OPTIONS') {
-    res.writeHead(200);
+    res.writeHead(204);
     res.end();
     return;
   }
@@ -205,17 +253,33 @@ const server = http.createServer((req, res) => {
   const path = parsedUrl.pathname;
   const method = req.method;
 
-  // 获取请求体
+  // 获取请求体（带大小上限，超限返回 413 并销毁连接）
   let body = '';
-  req.on('data', chunk => body += chunk);
+  let bodyTooLarge = false;
+  req.on('data', chunk => {
+    if (bodyTooLarge) return;
+    body += chunk;
+    if (Buffer.byteLength(body, 'utf8') > MAX_BODY_BYTES) {
+      bodyTooLarge = true;
+      res.statusCode = 413;
+      res.end(JSON.stringify({ code: 413, message: '请求体超过大小上限（1MB）' }));
+      req.destroy();
+    }
+  });
   req.on('end', () => {
+    if (bodyTooLarge) return;
     let requestData = {};
-    try {
-      requestData = body ? JSON.parse(body) : {};
-    } catch (e) {
-      requestData = {};
+    if (body) {
+      try {
+        requestData = JSON.parse(body);
+      } catch (e) {
+        res.statusCode = 400;
+        res.end(JSON.stringify({ code: 400, message: '请求体不是合法的 JSON' }));
+        return;
+      }
     }
 
+    try {
     // 获取 token
     const authHeader = req.headers.authorization || '';
     const token = authHeader.replace('Bearer ', '');
@@ -239,11 +303,14 @@ const server = http.createServer((req, res) => {
         res.end(JSON.stringify({ code: 500, message: '用户不存在' }));
         return;
       }
-      const encryptedPassword = hashPassword(password);
-      if (user.password !== encryptedPassword) {
+      if (!verifyPassword(password, user.password)) {
         const tries = recordLoginFailure(loginKey);
         res.end(JSON.stringify({ code: 500, message: '密码错误，还可尝试 ' + Math.max(0, LOGIN_MAX_FAILS - tries) + ' 次' }));
         return;
+      }
+      // 旧版 MD5 种子登录成功后透明升级为 scrypt（内存数据，演示用）
+      if (!String(user.password).startsWith('scrypt$')) {
+        user.password = hashPasswordScrypt(password);
       }
       loginFailures.delete(loginKey);
       const newToken = generateToken(user.id, user.username, user.role);
@@ -279,7 +346,7 @@ const server = http.createServer((req, res) => {
         id: nextId,
         studentId,
         username,
-        password: hashPassword(password),
+        password: hashPasswordScrypt(password),
         role: 0,
         status: 1
       };
@@ -792,7 +859,7 @@ const server = http.createServer((req, res) => {
         res.end(JSON.stringify({ code: 500, message: '请输入原密码和新密码' }));
         return;
       }
-      if (user.password !== hashPassword(oldPassword)) {
+      if (!verifyPassword(oldPassword, user.password)) {
         res.end(JSON.stringify({ code: 500, message: '原密码错误' }));
         return;
       }
@@ -800,7 +867,7 @@ const server = http.createServer((req, res) => {
         res.end(JSON.stringify({ code: 500, message: '新密码至少 6 位' }));
         return;
       }
-      user.password = hashPassword(newPassword);
+      user.password = hashPasswordScrypt(newPassword);
       res.end(JSON.stringify({ code: 200, message: '密码修改成功，请重新登录' }));
     } else if (path === '/api/course/list' && method === 'GET') {
       if (!tokenData) {
@@ -1061,7 +1128,7 @@ const server = http.createServer((req, res) => {
         res.end(JSON.stringify({ code: 500, message: '用户不存在' }));
         return;
       }
-      user.password = hashPassword('123456');
+      user.password = hashPasswordScrypt('123456');
       res.end(JSON.stringify({ code: 200, message: '密码已重置为 123456' }));
     } else if (path.match(/^\/api\/admin\/users\/\d+\/role$/) && method === 'PUT') {
       if (!tokenData || tokenData.role < 2) {
@@ -1133,6 +1200,14 @@ const server = http.createServer((req, res) => {
       res.end(JSON.stringify({ code: 200, message: '可见性已更新' }));
     } else {
       res.end(JSON.stringify({ code: 404, message: '接口不存在' }));
+    }
+    } catch (e) {
+      // 统一兜底：不向客户端回传堆栈，避免泄露内部实现
+      console.error('[server] 处理请求异常:', e && e.message);
+      if (!res.headersSent) {
+        res.statusCode = 500;
+        res.end(JSON.stringify({ code: 500, message: '服务器内部错误' }));
+      }
     }
   });
 });
