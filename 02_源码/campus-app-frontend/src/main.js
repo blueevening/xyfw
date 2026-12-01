@@ -5,9 +5,10 @@ import store from './store'
 import api from './api'
 import { installBrowserMock } from './mock/browserMock'
 
-// 导入 Vant 组件库
-import Vant from 'vant'
-import 'vant/lib/index.css'
+// Vant 按需引入：模板组件由 unplugin-vue-components + VantResolver 自动注册与注入样式；
+// 函数式组件（Toast / Dialog）样式在此手动引入。
+import 'vant/es/toast/style'
+import 'vant/es/dialog/style'
 
 // 导入全局样式
 import './assets/styles/global.css'
@@ -21,7 +22,6 @@ if (process.env.VUE_APP_USE_MOCK !== '0') {
 
 const app = createApp(App)
 
-app.use(Vant)
 app.use(store)
 app.use(router)
 app.mount('#app')
