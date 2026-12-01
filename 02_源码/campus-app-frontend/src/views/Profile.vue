@@ -292,7 +292,7 @@
     <!-- 底部版本信息 -->
     <div class="version-info">
       <p>校园服务平台 v1.0.0</p>
-      <p>毕业设计作品 © 2024</p>
+      <p>毕业设计作品 © {{ year }}</p>
     </div>
   </div>
 </template>
@@ -385,6 +385,7 @@ export default {
       const r = store.getters.getRole
       return r === 2 ? 'admin' : (r === 1 ? 'monitor' : 'student')
     })
+    const year = new Date().getFullYear()
     const pendingCerts = ref([])
 
     const loadPermissions = async () => {
@@ -460,6 +461,7 @@ export default {
       isMonitor,
       roleText,
       roleClass,
+      year,
       pendingCerts,
       reviewCert,
       goToEdit,

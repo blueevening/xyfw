@@ -6,7 +6,7 @@
         <span class="side-logo">校</span>
         <div>
           <strong>校园服务平台</strong>
-          <small>{{ isAdmin ? '管理员' : '学生' }} · 2024-2025-2</small>
+          <small>{{ isAdmin ? '管理员' : '学生' }} · {{ currentSemester }}</small>
         </div>
       </div>
       <nav class="side-menu">
@@ -82,6 +82,7 @@ export default {
     })
 
     const isAdmin = computed(() => store.getters.getRole === 2)
+    const currentSemester = computed(() => store.getters.getCurrentSemester || '')
 
     const isActive = (to) => {
       if (to === '/') return route.path === '/'
@@ -100,6 +101,7 @@ export default {
       isDesktop,
       showNav,
       isAdmin,
+      currentSemester,
       menuItems,
       isActive
     }
