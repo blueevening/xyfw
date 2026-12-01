@@ -21,6 +21,7 @@
             <van-field
               v-model="form.studentId"
               name="studentId"
+              autocomplete="username"
               label="学号"
               placeholder="请输入学号"
               :rules="[
@@ -31,6 +32,7 @@
             <van-field
               v-model="form.username"
               name="username"
+              autocomplete="name"
               label="姓名"
               placeholder="请输入真实姓名"
               :rules="[
@@ -42,6 +44,7 @@
               v-model="form.password"
               type="password"
               name="password"
+              autocomplete="new-password"
               label="密码"
               placeholder="请输入密码"
               :rules="[
@@ -53,6 +56,7 @@
               v-model="form.confirmPassword"
               type="password"
               name="confirmPassword"
+              autocomplete="new-password"
               label="确认密码"
               placeholder="请再次输入密码"
               :rules="[
@@ -63,6 +67,7 @@
             <van-field
               v-model="form.phone"
               name="phone"
+              autocomplete="tel"
               label="手机号"
               placeholder="请输入手机号"
               :rules="[
@@ -72,6 +77,7 @@
             <van-field
               v-model="form.email"
               name="email"
+              autocomplete="email"
               label="邮箱"
               placeholder="请输入邮箱"
               :rules="[
