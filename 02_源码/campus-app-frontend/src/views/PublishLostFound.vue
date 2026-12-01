@@ -81,6 +81,7 @@
               name="contactPhone"
               label="联系电话"
               type="tel"
+              autocomplete="tel"
               placeholder="请输入联系电话"
               :rules="[
                 { required: true, message: '请输入联系电话' },

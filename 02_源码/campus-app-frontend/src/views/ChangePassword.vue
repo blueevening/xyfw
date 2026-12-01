@@ -11,6 +11,7 @@
               v-model="form.oldPassword"
               type="password"
               name="oldPassword"
+              autocomplete="current-password"
               label="原密码"
               placeholder="请输入原密码"
               :rules="[{ required: true, message: '请输入原密码' }]"
@@ -20,6 +21,7 @@
               v-model="form.newPassword"
               type="password"
               name="newPassword"
+              autocomplete="new-password"
               label="新密码"
               placeholder="请输入新密码"
               :rules="[
@@ -32,6 +34,7 @@
               v-model="form.confirmPassword"
               type="password"
               name="confirmPassword"
+              autocomplete="new-password"
               label="确认密码"
               placeholder="请再次输入新密码"
               :rules="[

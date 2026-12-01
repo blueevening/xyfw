@@ -18,6 +18,7 @@
             <van-field
               v-model="form.username"
               name="username"
+              autocomplete="name"
               label="用户名"
               placeholder="请输入用户名"
               :rules="[{ required: true, message: '请输入用户名' }]"
@@ -27,8 +28,8 @@
             <van-field v-model="form.major" name="major" label="专业" placeholder="请输入专业" />
             <van-field v-model="form.grade" name="grade" label="年级" placeholder="请输入年级" />
             <van-field v-model="form.className" name="className" label="班级" placeholder="请输入班级" />
-            <van-field v-model="form.phone" name="phone" label="手机号" type="tel" placeholder="请输入手机号" />
-            <van-field v-model="form.email" name="email" label="邮箱" type="email" placeholder="请输入邮箱" />
+            <van-field v-model="form.phone" name="phone" label="手机号" type="tel" autocomplete="tel" placeholder="请输入手机号" />
+            <van-field v-model="form.email" name="email" label="邮箱" type="email" autocomplete="email" placeholder="请输入邮箱" />
           </van-cell-group>
 
           <div class="submit-area">
